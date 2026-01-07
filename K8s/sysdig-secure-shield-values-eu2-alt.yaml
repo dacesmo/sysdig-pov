@@ -4,8 +4,8 @@ cluster_config:
 
 sysdig_endpoint:
   # Sysdig Secure instance location region
-  region: eu1-alt
-  # Access key for Sysdig Secure instance/ Get it here: https://eu1.app.sysdig.com/secure/#/settings/agentInstallation
+  region: eu2-alt
+  # Access key for Sysdig Secure instance/ Get it here: https://app.eu2.sysdig.com/secure//#/settings/agentInstallation
   access_key: [CHANGE_ME_WITH_ACCESS_KEY]
   # Alternative endpoint to use 443 instead of the default 6443
   #collector:
@@ -33,57 +33,45 @@ cluster:
 
 features:
   kubernetes_metadata:
-    # Enable Kubernetes metadata collection for the cluster
-    enabled: true
+    enabled: true # Enable Kubernetes metadata collection for the cluster
 
   posture:
     host_posture:
-      # Enable host posture assessment
-      enabled: true
+      enabled: true # Enable host posture assessment
     cluster_posture:
-      # Enable cluster posture assessment
-      enabled: true
+      enabled: true # Enable cluster posture assessment
 
   vulnerability_management:
     host_vulnerability_management:
-      # Enable host vulnerability management
-      enabled: true
+      enabled: true # Enable host vulnerability management
     container_vulnerability_management:
-      # Enable container vulnerability management
-      enabled: true
+      enabled: true # Enable container vulnerability management
     in_use:
-      # Enable retrieval of in-use packages
-      enabled: true
+      enabled: true # Enable retrieval of in-use packages
 
   detections:
     drift_control:
-      # Enable drift control detection
-      enabled: true
+      enabled: true # Enable Drift Detection
     malware_control:
-      # Enable malware control detection
-      enabled: true
+      enabled: true # Enable malware control detection
+    file_integrity_monitoring:
+      enabled: true # Enable FIM
     ml_policies:
-      # Enable machine learning policies
-      enabled: true
+      enabled: true # Enable machine learning policies
     kubernetes_audit:
-      # Enable Kubernetes audit logging
-      enabled: true
-
-  respond:
-    response_actions:
-      # Enable OnDemand response actions
-      enabled: true
+      enabled: true # Enable Kubernetes audit logging
 
   investigations:
     activity_audit:
-      # Enable activity audit
-      enabled: true
+      enabled: true # Enable activity audit
     live_logs:
-      # Enable Kubernetes live logs
-      enabled: true
+      enabled: true # Enable Kubernetes live logs
     captures:
-      # Enable System captures
-      enabled: true
+      enabled: true # Enable System captures
+
+  respond:
+    response_actions:
+      enabled: true # Enable Response Actions
 
 host:
   # Driver for the host agent (Accepted Values: kmod, legacy_ebpf, universal_ebpf (Linux Kernel ≥ 5. 8))
