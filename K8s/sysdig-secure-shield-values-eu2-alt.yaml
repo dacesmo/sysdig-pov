@@ -1,35 +1,20 @@
 cluster_config:
   # The name of the cluster
   name: [CHANGE_ME_WITH_CLUSTER_NAME]
+  tags:
+    environment: "pov"
+    location: "cloud-orchestrator"     # Change accordingly to something like "azure-aks" or "azure-aro" if desired
+    team: "platform-security" # Change accordingly
 
 sysdig_endpoint:
   # Sysdig Secure instance location region
   region: eu2-alt
+  
   # Access key for Sysdig Secure instance/ Get it here: https://app.eu2.sysdig.com/secure//#/settings/agentInstallation
   access_key: [CHANGE_ME_WITH_ACCESS_KEY]
-  # Alternative endpoint to use 443 instead of the default 6443
-  #collector:
-    #host: custom
-    #port: 443
-
-cluster:
-  replica_count: 1
-  additional_settings:
-    log_level: warn # or err, wanr, info, debug, trace
-
-#proxy: 
-  # HTTP proxy to use for all HTTP requests
-  #http_proxy:
-  # Provide the name of an existing Secret that contains the HTTP proxy
-  #http_proxy_existing_secret:
-  # HTTPS proxy to use for all HTTPS requests
-  #https_proxy:
-  # Provide the name of an existing Secret that contains the HTTPS proxy
-  #https_proxy_existing_secret:
-  # No proxy hosts and ips
-  #no_proxy:
-  # Provide the name of an existing Secret that contains the no proxy hosts
-  #no_proxy_existing_secret:
+  
+  # (Optionally, more secure) Get the key into a secret and reference it using the below line after uncommenting it:
+  #access_key_existing_secret:
 
 features:
   kubernetes_metadata:
@@ -48,6 +33,7 @@ features:
       enabled: true # Enable container vulnerability management
     in_use:
       enabled: true # Enable retrieval of in-use packages
+      #integration_enabled: true # Allows sharing running packages info with SCA integrations
 
   detections:
     drift_control:
@@ -60,6 +46,8 @@ features:
       enabled: true # Enable machine learning policies
     kubernetes_audit:
       enabled: true # Enable Kubernetes audit logging
+    #network_security:
+      #enabled: true 
 
   investigations:
     activity_audit:
@@ -72,11 +60,168 @@ features:
   respond:
     response_actions:
       enabled: true # Enable Response Actions
+      #passphrase: "<RAPID_RESPONSE_PASSWORD>"  # OR
+      #password_existing_secret_key: "<RAPID_RESPONSE_PASSWORD_SECRET_FILENAME>"
+
+  # To enable later, use:
+  #admission_control:
+    #enabled: true
+    #container_vulnerability_management:
+      #enabled: true
+    #posture:
+      #enabled: true
 
 host:
   # Driver for the host agent (Accepted Values: kmod, legacy_ebpf, universal_ebpf (Linux Kernel ≥ 5. 8))
   driver: universal_ebpf
+  resources:
+    shield:
+      requests:
+        cpu: "200m"
+        memory: "256Mi"
+      limits:
+        cpu: "2"
+        memory: "2Gi"
+  
   additional_settings:
     log:
-      console_priority: warning # or none,  debug, info, warning, error
-      file_priority: warning # or none,  debug, info, warning, error
+      console_priority: error # or none,  debug, info, warning
+      file_priority: warning # or none,  debug, info, error
+
+  # Override images to use mirrored Sysdig images
+  #image:
+    # Replace <MIRRORED_REGISTRY> and <TAG> once images are mirrored
+    #repository: "<MIRRORED_REGISTRY>/sysdig/agent-slim"
+    #tag: "<HOST_SHIELD_TAG>"
+
+  # The host aliases for the linux host shield workloads
+  #host_aliases: []
+  # The annotations for the host shield workloads (metadata.annotations)
+  #workload_annotations: {}
+  # The labels for the host shield workloads (metadata.labels)
+  #workload_labels: {}
+  # The annotations for the host shield pods (spec.template.metadata.annotations)
+  #pod_annotations: {}
+  # The labels for the host shield pods (spec.template.metadata.labels)
+  #pod_labels: {}
+    
+  #tolerations:
+    # Example – replace with real tolerations used by the platform team
+    #- effect: NoSchedule
+      #key: node-role.kubernetes.io/master
+    #- effect: NoSchedule
+      #key: node-role.kubernetes.io/control-plane
+    #- effect: NoSchedule
+      #key: node-role.kubernetes.io/controlplane
+      #operator: Equal
+      #value: "true"
+    #- effect: NoExecute
+      #key: node-role.kubernetes.io/etcd
+      #operator: Equal
+      #value: "true"
+    #- effect: NoExecute
+      #key: CriticalAddonsOnly
+      #operator: Equal
+      #value: "true"               
+
+  # Alternatively use Node Selector for the worker nodes
+  # node_selector:
+  #   "node-role.kubernetes.io/worker-node": true   # Change me
+
+  # Add Affinity settings if applicable (mostly used for multi-os/multi-arch clusters)
+  #affinity:  # +doc-gen:break
+    #nodeAffinity:
+      #requiredDuringSchedulingIgnoredDuringExecution:
+        #nodeSelectorTerms:
+          #- matchExpressions:
+            #- key: kubernetes.io/arch
+              #operator: In
+              #values:
+                #- amd64
+                #- arm64
+                #- ppc64le
+                #- s390x
+            #- key: kubernetes.io/os
+              #operator: In
+              #values:
+                #- linux
+
+  #priorityClassName: "" # Change if any
+  
+cluster:
+  replica_count: 1 # Usually enough for PoV purposes, but change if additional replicas are needed
+  
+  additional_settings:
+    log_level: warn # or err, wanr, info, debug, trace
+  resources:
+    shield:
+      requests:
+        cpu: "200m"
+        memory: "256Mi"
+      limits:
+        cpu: "2"
+        memory: "2Gi"
+
+  # Specifies if Cluster Shield should be started in hostNetwork mode.
+  # This field is required if you are using a custom CNI where the control plane nodes are unable to initiate
+  # network connections to the pods, for example, using Calico CNI plugin on EKS.
+  #host_network: true
+
+  # Override images to use mirrored Sysdig images
+  #image:
+    # Replace <MIRRORED_REGISTRY> and <TAG> once images are mirrored
+    #repository: "<MIRRORED_REGISTRY>/sysdig/cluster-shield"
+    #tag: "<HOST_SHIELD_TAG>"
+    
+  #tolerations:
+    # Example – replace with real tolerations used by the platform team
+    #- key: "node-role.kubernetes.io/infra"          # Change me
+      #operator: "Exists"                            # Change me
+      #effect: "NoSchedule"                  
+
+  # Alternatively use Node Selector for the worker nodes
+  # node_selector:
+  #   "node-role.kubernetes.io/worker-scanning-node": true   # Change me
+
+  #priority_class:
+    #name:
+# Add Proxy settings if applicable
+#proxy: 
+  # HTTP proxy to use for all HTTP requests
+  #http_proxy:
+  # Provide the name of an existing Secret that contains the HTTP proxy
+  #http_proxy_existing_secret:
+  # HTTPS proxy to use for all HTTPS requests
+  #https_proxy:
+  # Provide the name of an existing Secret that contains the HTTPS proxy
+  #https_proxy_existing_secret:
+  # No proxy hosts and ips
+  #no_proxy:
+  # Provide the name of an existing Secret that contains the no proxy hosts
+  #no_proxy_existing_secret:
+
+# Add SSL settings if applicable
+# ssl:
+  # Enable SSL verification towards Sysdig backend / proxy
+  #verify: true
+  # (More secure and prefered methor) Or reference an existing Kubernetes secret with the CA bundle
+  #existing_ca_secret: ""            # Change me
+  #existing_ca_secret_key_name: ""   # Change me
+  
+  # (Optionally) Add the certificates content to the values file
+  #ca:
+    # For outbound connections (Sysdig backend, proxy, etc.)
+    # A PEM-encoded x509 certificate or bundle.
+    #certs: []
+    # Example:
+    #certs:
+    #  - |
+    #    -----BEGIN CERTIFICATE-----
+    #    MIIDEzCCAfugAwIBAgIQKiv9U+KxPJzu1adXwC06RzANBgkqhkiG9w0BAQsFADAU
+    #    MRIwEAYDVQQDEwloYXJib3ItY2EwHhcNMjIwMjIzMDY1NjExWhcNMjMwMjIzMDY1
+    #    NjExWjAUMRIwEAYDVQQDEwloYXJib3ItY2EwggEiMA0GCSqGSIb3DQEBAQUAA4IB
+    #    MMNlTAQ9fvdNOTzZntye0PQYR5SR13E=
+    #    -----END CERTIFICATE-----
+
+  # Filename used inside the generated secret when using inline certs
+  #key_name: ""
