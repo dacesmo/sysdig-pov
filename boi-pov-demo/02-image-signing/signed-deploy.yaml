@@ -19,10 +19,13 @@ spec:
         app: signed-app
         variant: signed
     spec:
+      # Uncomment if the GHCR package is kept private (see README step 3b):
+      # imagePullSecrets:
+      #   - name: ghcr-cred
       containers:
         - name: app
-          # >>> paste the signed digest, e.g.
-          # 1234.dkr.ecr.eu-west-1.amazonaws.com/demo/signed-app@sha256:abc123...
-          image: REGISTRY/REPO@sha256:REPLACE_WITH_SIGNED_DIGEST
+          # >>> paste the signed digest from build-sign-push.sh, e.g.
+          # ghcr.io/dacesmo/sysdig-pov/signed-app@sha256:abc123...
+          image: ghcr.io/dacesmo/sysdig-pov/signed-app@sha256:REPLACE_WITH_SIGNED_DIGEST
           ports:
             - containerPort: 80

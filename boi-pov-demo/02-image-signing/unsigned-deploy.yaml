@@ -20,9 +20,11 @@ spec:
         app: signed-app
         variant: unsigned
     spec:
+      # Uncomment if the GHCR package is kept private (see README step 3b):
+      # imagePullSecrets:
+      #   - name: ghcr-cred
       containers:
         - name: app
-          # >>> unsigned tag, e.g. 1234.dkr.ecr.eu-west-1.amazonaws.com/demo/signed-app:v1
-          image: REGISTRY/REPO:v1
+          image: ghcr.io/dacesmo/sysdig-pov/signed-app:v1
           ports:
             - containerPort: 80
