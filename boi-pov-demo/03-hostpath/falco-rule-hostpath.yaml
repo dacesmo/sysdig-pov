@@ -1,0 +1,26 @@
+# Custom Falco rule (source: Kubernetes Audit Log) to detect any pod created with a hostPath
+# volume. Not covered OOTB — this is the "custom falco rule + K8s audit plugin" approach.
+#
+# HOW TO LOAD IN SYSDIG:
+#   Policies -> Rules -> Manage Rules -> "+ Add Rule" -> Rule type: "Falco"
+#   Set the rule source/engine to "Kubernetes Audit Log", paste the rule below.
+#   Then Policies -> Threat Detection -> create/edit a policy with source
+#   "Kubernetes Audit Log", add this rule, set action = Notify (+ optionally Kill/Reject).
+# Requires Cluster Shield audit feed enabled (features.audit.enabled=true).
+
+- rule: K8s Pod Created With hostPath Volume (Demo)
+  desc: >
+    Detects creation of a Pod (or workload template) via the API server that mounts any
+    hostPath volume. Reports the offending path(s) and namespace. Covers C9.1 / C9.2.
+  condition: >
+    ka.verb=create and
+    ka.target.resource=pods and
+    ka.req.pod.volumes.hostpath glob "/*"
+  output: >
+    Pod created with hostPath volume
+    (user=%ka.user.name verb=%ka.verb pod=%ka.target.name namespace=%ka.target.namespace
+     hostPaths=%ka.req.pod.volumes.hostpath images=%ka.req.pod.containers.image
+     resource=%ka.target.resource)
+  priority: WARNING
+  source: k8s_audit
+  tags: [k8s, hostpath, configuration, demo, C9.1, C9.2]

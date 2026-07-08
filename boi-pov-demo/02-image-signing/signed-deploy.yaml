@@ -1,0 +1,28 @@
+# References the SIGNED DIGEST (from build-sign-push.sh output). Admission ALLOWS this.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: signed-app
+  namespace: demo
+  labels:
+    app: signed-app
+    variant: signed
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: signed-app
+      variant: signed
+  template:
+    metadata:
+      labels:
+        app: signed-app
+        variant: signed
+    spec:
+      containers:
+        - name: app
+          # >>> paste the signed digest, e.g.
+          # 1234.dkr.ecr.eu-west-1.amazonaws.com/demo/signed-app@sha256:abc123...
+          image: REGISTRY/REPO@sha256:REPLACE_WITH_SIGNED_DIGEST
+          ports:
+            - containerPort: 80

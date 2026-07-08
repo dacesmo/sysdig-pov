@@ -1,0 +1,33 @@
+# Runs on every PR targeting dev, integration, or main.
+# This is the REQUIRED status check that blocks merges when IaC policy fails.
+# Covers C2C2.1-2.5 (detect/enforce IaC), C2C6.1 (block PR), C2C3.1/3.2 (pipeline gate).
+name: Sysdig IaC Scan
+
+on:
+  pull_request:
+    branches: [dev, integration, main]
+    paths: ["terraform/**"]
+
+permissions:
+  contents: read
+  pull-requests: write   # lets the action annotate the PR with findings
+
+jobs:
+  iac-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sysdig IaC scan
+        uses: sysdiglabs/scan-action@v6
+        with:
+          mode: iac
+          iac-scan-path: ./terraform
+          recursive: true
+          sysdig-secure-token: ${{ secrets.SYSDIG_SECURE_TOKEN }}
+          sysdig-secure-url: ${{ secrets.SYSDIG_SECURE_URL }}
+          # Fail the job (and therefore block the PR) when the IaC policy fails,
+          # e.g. the "no public ingress" rule. This is the gate.
+          stop-on-failed-policy-eval: true
+          group-by-policy: true

@@ -1,0 +1,28 @@
+# References the image by TAG. If the tag's digest has no valid cosign signature,
+# the Sysdig Image Signature Validation policy REJECTS this at admission (C2.3 / C3.1).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: signed-app-unsigned
+  namespace: demo
+  labels:
+    app: signed-app
+    variant: unsigned
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: signed-app
+      variant: unsigned
+  template:
+    metadata:
+      labels:
+        app: signed-app
+        variant: unsigned
+    spec:
+      containers:
+        - name: app
+          # >>> unsigned tag, e.g. 1234.dkr.ecr.eu-west-1.amazonaws.com/demo/signed-app:v1
+          image: REGISTRY/REPO:v1
+          ports:
+            - containerPort: 80

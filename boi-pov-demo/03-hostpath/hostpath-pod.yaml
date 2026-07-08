@@ -1,0 +1,35 @@
+# Generic workload that mounts a hostPath volume. The container does nothing but sleep —
+# the point is that CREATING it (via the API server) is what the K8s-audit rule detects.
+# Covers C9.1 (flag hostPath usage) and C9.2 (alert includes path + namespace).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hostpath-demo
+  namespace: demo
+  labels:
+    app: hostpath-demo
+    demo: hostpath
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hostpath-demo
+  template:
+    metadata:
+      labels:
+        app: hostpath-demo
+    spec:
+      containers:
+        - name: app
+          image: public.ecr.aws/docker/library/busybox:1.36
+          command: ["sh", "-c", "sleep infinity"]
+          volumeMounts:
+            - name: host-root
+              mountPath: /host
+              readOnly: true
+      volumes:
+        - name: host-root
+          hostPath:
+            # sensitive host path — this is the value the alert will report
+            path: /
+            type: Directory
